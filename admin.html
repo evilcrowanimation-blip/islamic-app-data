@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Islamic All-in-One — GitHub Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <i data-lucide="moon-star" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white leading-tight">Islamic All-in-One Admin</h1>
+          <p class="text-xs text-slate-400">Wallpapers • Animations • Videos • History • Duas</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Demo Mode
+        </span>
+        <button id="btnOpenConnect" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          GitHub Setup
+        </button>
+        <button id="btnPushGithub" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition disabled:opacity-50">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          Push to GitHub
+        </button>
+        <button id="btnDownloadJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Export JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Quick Stats -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Wallpapers</p>
+        <p id="statWallpapers" class="text-2xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">3D &amp; Live</p>
+        <p id="statAnimated" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Animations &amp; Videos</p>
+        <p id="statVideos" class="text-2xl font-bold text-rose-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">History &amp; Duas</p>
+        <p id="statKnowledge" class="text-2xl font-bold text-sky-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 col-span-2 sm:col-span-1">
+        <p class="text-xs text-slate-400">JSON Version</p>
+        <p id="statVersion" class="text-2xl font-bold text-amber-400 mt-1">v1</p>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <button type="button" data-tab="wallpapers" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition flex items-center gap-2">
+        <i data-lucide="image" class="w-4 h-4"></i>
+        Wallpapers
+      </button>
+      <button type="button" data-tab="videos" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-2">
+        <i data-lucide="clapperboard" class="w-4 h-4"></i>
+        Animation &amp; Videos
+      </button>
+      <button type="button" data-tab="history" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-2">
+        <i data-lucide="scroll-text" class="w-4 h-4"></i>
+        Islamic History
+      </button>
+      <button type="button" data-tab="duas" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-2">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        Duas &amp; Adhkar
+      </button>
+      <button type="button" data-tab="settings" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-2">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        App &amp; AdMob
+      </button>
+      <button type="button" data-tab="json" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-2">
+        <i data-lucide="code-2" class="w-4 h-4"></i>
+        API &amp; JSON
+      </button>
+    </nav>
+
+    <!-- TAB 1: WALLPAPERS -->
+    <section id="tab-wallpapers" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="formAddWallpaper" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 h-fit">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+            Add New Wallpaper
+          </h2>
+
+          <div>
+            <label for="wpTitle" class="block text-xs font-medium text-slate-300 mb-1">Title</label>
+            <input id="wpTitle" type="text" required placeholder="e.g. Makkah 3D Night View" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="wpType" class="block text-xs font-medium text-slate-300 mb-1">Type</label>
+              <select id="wpType" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="3d">3D Parallax</option>
+                <option value="live">Live Video (.mp4)</option>
+                <option value="4k">4K Static</option>
+              </select>
+            </div>
+            <div>
+              <label for="wpCategory" class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+              <select id="wpCategory" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="Makkah & Madinah">Makkah &amp; Madinah</option>
+                <option value="Calligraphy">Calligraphy</option>
+                <option value="Mosques">Mosques</option>
+                <option value="Nature & Sky">Nature &amp; Sky</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="wpFile" class="block text-xs font-medium text-slate-300 mb-1">Upload Image / MP4 to GitHub (Optional)</label>
+            <input id="wpFile" type="file" accept="image/*,video/mp4" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600/20 file:text-emerald-300 hover:file:bg-emerald-600/30 cursor-pointer" />
+            <p class="text-[11px] text-slate-500 mt-1">In GitHub mode, uploading pushes to <code>wallpapers/</code> and auto-fills the CDN URL.</p>
+          </div>
+
+          <div>
+            <label for="wpUrl" class="block text-xs font-medium text-slate-300 mb-1">Media URL (or auto-filled)</label>
+            <input id="wpUrl" type="url" placeholder="https://cdn.jsdelivr.net/gh/..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="wpPremium" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-0" />
+            Unlock with Rewarded Ad (Premium)
+          </label>
+
+          <button id="btnAddWallpaper" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition flex items-center justify-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Wallpaper
+          </button>
+        </form>
+
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <input id="searchWallpaper" type="search" placeholder="Search wallpapers..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            <select id="filterWpType" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="all">All Types</option>
+              <option value="3d">3D Parallax</option>
+              <option value="live">Live Video</option>
+              <option value="4k">4K Static</option>
+            </select>
+          </div>
+
+          <div id="wallpaperGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANIMATION & VIDEOS -->
+    <section id="tab-videos" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="formAddVideo" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 h-fit">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-rose-400"></i>
+            Add Animation / Video
+          </h2>
+
+          <div>
+            <label for="vidTitle" class="block text-xs font-medium text-slate-300 mb-1">Video Title</label>
+            <input id="vidTitle" type="text" required placeholder="e.g. সীরাতে রাসূল (সা.) অ্যানিমেশন পর্ব-১" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="vidCategory" class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+              <select id="vidCategory" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-rose-500">
+                <option value="Islamic Animation">Islamic Animation</option>
+                <option value="Seerah & History">Seerah &amp; History</option>
+                <option value="Quran & Nasheed">Quran &amp; Nasheed</option>
+                <option value="Kids Moral Story">Kids Moral Story</option>
+                <option value="Waz & Shorts">Waz &amp; Shorts</option>
+              </select>
+            </div>
+            <div>
+              <label for="vidDuration" class="block text-xs font-medium text-slate-300 mb-1">Duration</label>
+              <input id="vidDuration" type="text" placeholder="e.g. 05:30" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="vidFile" class="block text-xs font-medium text-slate-300 mb-1">Upload MP4 to GitHub (Optional)</label>
+            <input id="vidFile" type="file" accept="video/mp4,video/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-600/20 file:text-rose-300 hover:file:bg-rose-600/30 cursor-pointer" />
+            <p class="text-[11px] text-slate-500 mt-1">Keep GitHub MP4s under 25 MB, or paste a YouTube / external MP4 link below.</p>
+          </div>
+
+          <div>
+            <label for="vidUrl" class="block text-xs font-medium text-slate-300 mb-1">Video / YouTube URL</label>
+            <input id="vidUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <div>
+            <label for="vidThumb" class="block text-xs font-medium text-slate-300 mb-1">Thumbnail URL (Optional)</label>
+            <input id="vidThumb" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="vidPremium" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-rose-500 focus:ring-0" />
+            Show Rewarded Ad before Play
+          </label>
+
+          <button id="btnAddVideo" type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white transition flex items-center justify-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Video
+          </button>
+        </form>
+
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <input id="searchVideo" type="search" placeholder="Search animations &amp; videos..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-rose-500" />
+            <select id="filterVidCategory" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-rose-500">
+              <option value="all">All Categories</option>
+              <option value="Islamic Animation">Islamic Animation</option>
+              <option value="Seerah & History">Seerah &amp; History</option>
+              <option value="Quran & Nasheed">Quran &amp; Nasheed</option>
+              <option value="Kids Moral Story">Kids Moral Story</option>
+              <option value="Waz & Shorts">Waz &amp; Shorts</option>
+            </select>
+          </div>
+
+          <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ISLAMIC HISTORY -->
+    <section id="tab-history" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="formAddHistory" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 h-fit">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i>
+            Add Islamic History / Story
+          </h2>
+
+          <div>
+            <label for="histTitle" class="block text-xs font-medium text-slate-300 mb-1">Title (Bangla / English)</label>
+            <input id="histTitle" type="text" required placeholder="e.g. বদরের যুদ্ধের ইতিহাস" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="histCategory" class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+              <select id="histCategory" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500">
+                <option value="Prophets Stories">নবীদের জীবনী</option>
+                <option value="Seerah">সীরাতুন নবী (সা.)</option>
+                <option value="Sahaba Stories">সাহাবিদের ঘটনা</option>
+                <option value="Islamic Battles">ইসলামের যুদ্ধ ও বিজয়</option>
+                <option value="Golden Age">ইসলামী স্বর্ণযুগ</option>
+              </select>
+            </div>
+            <div>
+              <label for="histReadTime" class="block text-xs font-medium text-slate-300 mb-1">Read Time</label>
+              <input id="histReadTime" type="text" placeholder="e.g. 5 min" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="histContent" class="block text-xs font-medium text-slate-300 mb-1">Full Story / History Text</label>
+            <textarea id="histContent" rows="5" required placeholder="এখানে সম্পূর্ণ ইতিহাস বা ঘটনা লিখুন..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+
+          <div>
+            <label for="histSource" class="block text-xs font-medium text-slate-300 mb-1">Source / Reference</label>
+            <input id="histSource" type="text" placeholder="e.g. আর-রাহীকুল মাখতুম" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-sm font-semibold text-white transition flex items-center justify-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add History Post
+          </button>
+        </form>
+
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <input id="searchHistory" type="search" placeholder="Search history articles..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div id="historyList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DUAS -->
+    <section id="tab-duas" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="formAddDua" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 h-fit">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-sky-400"></i>
+            Add New Dua / Adhkar
+          </h2>
+
+          <div>
+            <label for="duaTitle" class="block text-xs font-medium text-slate-300 mb-1">Title (Bangla / English)</label>
+            <input id="duaTitle" type="text" required placeholder="e.g. সকালের দোয়া / Morning Dua" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <div>
+            <label for="duaCategory" class="block text-xs font-medium text-slate-300 mb-1">Category</label>
+            <select id="duaCategory" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="Daily">Daily</option>
+              <option value="Morning & Evening">Morning &amp; Evening</option>
+              <option value="Namaz">Namaz</option>
+              <option value="Ramadan">Ramadan</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="duaArabic" class="block text-xs font-medium text-slate-300 mb-1">Arabic Text</label>
+            <textarea id="duaArabic" rows="2" required dir="rtl" placeholder="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
+          </div>
+
+          <div>
+            <label for="duaTranslation" class="block text-xs font-medium text-slate-300 mb-1">Meaning / Translation</label>
+            <textarea id="duaTranslation" rows="3" required placeholder="পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
+          </div>
+
+          <div>
+            <label for="duaRef" class="block text-xs font-medium text-slate-300 mb-1">Reference</label>
+            <input id="duaRef" type="text" placeholder="e.g. Hisn al-Muslim / Sahih Muslim" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-semibold text-white transition flex items-center justify-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Dua
+          </button>
+        </form>
+
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <input id="searchDua" type="search" placeholder="Search duas by title or translation..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div id="duaList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: APP & ADMOB SETTINGS -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <form id="formAppConfig" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-2xl space-y-5">
+        <div>
+          <h2 class="text-base font-bold text-white">Remote AdMob &amp; App Notice Control</h2>
+          <p class="text-xs text-slate-400">Control ads and app announcements remotely from GitHub without re-uploading an APK.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-6">
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="cfgAdsEnabled" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-emerald-500" />
+            Enable All AdMob Ads
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="cfgForceUpdate" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-emerald-500" />
+            Show Update Prompt
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="cfgBannerId" class="block text-xs font-medium text-slate-300 mb-1">Banner Ad Unit ID</label>
+            <input id="cfgBannerId" type="text" placeholder="ca-app-pub-..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="cfgInterstitialId" class="block text-xs font-medium text-slate-300 mb-1">Interstitial Ad Unit ID</label>
+            <input id="cfgInterstitialId" type="text" placeholder="ca-app-pub-..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="cfgRewardedId" class="block text-xs font-medium text-slate-300 mb-1">Rewarded Ad Unit ID</label>
+            <input id="cfgRewardedId" type="text" placeholder="ca-app-pub-..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="cfgMinVersion" class="block text-xs font-medium text-slate-300 mb-1">Latest App Version Code</label>
+            <input id="cfgMinVersion" type="number" min="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cfgNotice" class="block text-xs font-medium text-slate-300 mb-1">Home Banner Notice / Ramadan Message</label>
+          <input id="cfgNotice" type="text" placeholder="e.g. জুম্মা মোবারক! নতুন 3D মক্কা ওয়ালপেপার ও সীরাত ভিডিও যুক্ত হয়েছে।" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition">
+          Save App Settings to JSON
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 6: JSON & API -->
+    <section id="tab-json" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Android App API Endpoint (jsDelivr CDN)</h2>
+            <p class="text-xs text-slate-400">Use this free CDN URL in Retrofit / OkHttp inside your Android app.</p>
+          </div>
+          <button id="btnCopyCdn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+            Copy CDN URL
+          </button>
+        </div>
+        <div id="cdnUrlBox" class="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-300 break-all">
+          https://cdn.jsdelivr.net/gh/YOUR_USERNAME/islamic-app-data@main/data.json
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Live <code>data.json</code> Preview</h3>
+          <button id="btnCopyJson" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+            Copy JSON
+          </button>
+        </div>
+        <pre id="jsonPreview" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 overflow-x-auto max-h-96"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GitHub Setup Modal -->
+  <div id="connectModal" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="github" class="w-5 h-5 text-emerald-400"></i>
+          Connect GitHub Repository
+        </h2>
+        <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Create a Fine-grained Personal Access Token on GitHub with <strong>Contents: Read and write</strong> permission for your repo.
+      </p>
+
+      <form id="formGithubConfig" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ghOwner" class="block text-xs font-medium text-slate-300 mb-1">GitHub Username</label>
+            <input id="ghOwner" type="text" required placeholder="e.g. ahsankabir" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="ghRepo" class="block text-xs font-medium text-slate-300 mb-1">Repository Name</label>
+            <input id="ghRepo" type="text" required placeholder="islamic-app-data" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ghBranch" class="block text-xs font-medium text-slate-300 mb-1">Branch</label>
+            <input id="ghBranch" type="text" value="main" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="ghPath" class="block text-xs font-medium text-slate-300 mb-1">JSON File Path</label>
+            <input id="ghPath" type="text" value="data.json" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="ghToken" class="block text-xs font-medium text-slate-300 mb-1">Personal Access Token (PAT)</label>
+          <input id="ghToken" type="password" required placeholder="github_pat_..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="ghRemember" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-0" />
+          Save credentials in this browser (localStorage)
+        </label>
+
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition">
+            Connect &amp; Load
+          </button>
+          <button id="btnUseDemo" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200 transition">
+            Use Demo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      mode: 'demo',
+      config: { owner: '', repo: '', branch: 'main', path: 'data.json', token: '' },
+      fileSha: null,
+      data: {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        appConfig: {
+          adsEnabled: true,
+          forceUpdate: false,
+          minVersionCode: 26,
+          bannerId: 'ca-app-pub-3940256099942544/6300978111',
+          interstitialId: 'ca-app-pub-3940256099942544/1033173712',
+          rewardedId: 'ca-app-pub-3940256099942544/5224354917',
+          notice: 'নতুন 3D মক্কা ওয়ালপেপার, সীরাত অ্যানিমেশন ও ইসলামের ইতিহাস যুক্ত হয়েছে!'
+        },
+        wallpapers: [
+          {
+            id: 'wp-1',
+            title: 'Masjid al-Haram Night 3D',
+            type: '3d',
+            category: 'Makkah & Madinah',
+            url: 'https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/wallpapers/makkah_3d.jpg',
+            premium: true
+          },
+          {
+            id: 'wp-2',
+            title: 'Golden Bismillah Calligraphy',
+            type: '4k',
+            category: 'Calligraphy',
+            url: 'https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/wallpapers/bismillah_4k.jpg',
+            premium: false
+          },
+          {
+            id: 'wp-3',
+            title: 'Madinah Rain Live Loop',
+            type: 'live',
+            category: 'Makkah & Madinah',
+            url: 'https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/wallpapers/madinah_live.mp4',
+            premium: true
+          }
+        ],
+        videos: [
+          {
+            id: 'vid-1',
+            title: 'সীরাতে রাসূল (সা.) — মক্কী জীবন (3D অ্যানিমেশন)',
+            category: 'Islamic Animation',
+            duration: '06:45',
+            url: 'https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/videos/seerah_ep1.mp4',
+            thumb: '',
+            premium: false
+          },
+          {
+            id: 'vid-2',
+            title: 'হযরত ইউসুফ (আ.)-এর শিক্ষণীয় কাহিনী',
+            category: 'Kids Moral Story',
+            duration: '08:20',
+            url: 'https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/videos/yusuf_story.mp4',
+            thumb: '',
+            premium: true
+          }
+        ],
+        history: [
+          {
+            id: 'hist-1',
+            title: 'বদরের প্রান্তর: সত্য ও মিথ্যার প্রথম চূড়ান্ত বিজয়',
+            category: 'ইসলামের যুদ্ধ ও বিজয়',
+            readTime: '5 min',
+            content: 'হিজরি দ্বিতীয় সালের ১৭ই রমজান মদিনা থেকে প্রায় ৮০ মাইল দূরে বদর প্রান্তরে মাত্র ৩১৩ জন সাহাবি নিয়ে রাসূলুল্লাহ (সা.) এক হাজার সশস্ত্র কুরাইশ বাহিনীর মুখোমুখি হন এবং আল্লাহর সাহায্যে ঐতিহাসিক বিজয় লাভ করেন।',
+            source: 'আর-রাহীকুল মাখতুম'
+          },
+          {
+            id: 'hist-2',
+            title: 'বায়তুল হিকমাহ: ইসলামী স্বর্ণযুগের জ্ঞানকেন্দ্র',
+            category: 'ইসলামী স্বর্ণযুগ',
+            readTime: '4 min',
+            content: 'আব্বাসীয় খিলাফত আমলে বাগদাদে প্রতিষ্ঠিত বায়তুল হিকমাহ ছিল বিশ্বের অন্যতম বৃহৎ গবেষণাগার ও গ্রন্থাগার, যেখানে আল-খোয়ারিজমি ও ইবনে সিনার মতো বিজ্ঞানীরা অসাধারণ অবদান রেখেছিলেন।',
+            source: 'History of the Arabs'
+          }
+        ],
+        duas: [
+          {
+            id: 'dua-1',
+            title: 'সকালের দোয়া (Morning Protection)',
+            category: 'Morning & Evening',
+            arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ',
+            translation: 'আমরা সকালে উপনীত হয়েছি এবং সমস্ত রাজত্ব একমাত্র আল্লাহরই জন্য, সমস্ত প্রশংসা আল্লাহর।',
+            reference: 'Sahih Muslim 2723'
+          },
+          {
+            id: 'dua-2',
+            title: 'জ্ঞান বৃদ্ধির দোয়া (For Knowledge)',
+            category: 'Daily',
+            arabic: 'رَبِّ زِدْنِي عِلْمًا',
+            translation: 'হে আমার প্রতিপালক! আমার জ্ঞান বৃদ্ধি করে দিন।',
+            reference: 'Surah Taha 20:114'
+          }
+        ]
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950 border-emerald-700 text-emerald-200',
+        error: 'bg-rose-950 border-rose-700 text-rose-200'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border text-xs font-medium shadow-lg transition ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      $('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} copied!`, 'success')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copied!`, 'success');
+      } catch (e) {
+        showToast('Could not copy automatically.', 'error');
+      }
+      ta.remove();
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    function base64ToUtf8(b64) {
+      return decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
+    }
+
+    function getCdnUrl(filePath) {
+      const owner = state.config.owner || 'YOUR_USERNAME';
+      const repo = state.config.repo || 'islamic-app-data';
+      const branch = state.config.branch || 'main';
+      return `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${branch}/${filePath}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderAll() {
+      const wps = state.data.wallpapers || [];
+      const vids = state.data.videos || [];
+      const hists = state.data.history || [];
+      const duas = state.data.duas || [];
+
+      $('statWallpapers').textContent = wps.length;
+      $('statAnimated').textContent = wps.filter((w) => w.type === '3d' || w.type === 'live').length;
+      $('statVideos').textContent = vids.length;
+      $('statKnowledge').textContent = hists.length + duas.length;
+      $('statVersion').textContent = `v${state.data.version || 1}`;
+
+      const badge = $('modeBadge');
+      if (state.mode === 'github') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${escapeHtml(state.config.owner)}/${escapeHtml(state.config.repo)}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Demo Mode`;
+      }
+
+      const cfg = state.data.appConfig || {};
+      $('cfgAdsEnabled').checked = cfg.adsEnabled !== false;
+      $('cfgForceUpdate').checked = Boolean(cfg.forceUpdate);
+      $('cfgBannerId').value = cfg.bannerId || '';
+      $('cfgInterstitialId').value = cfg.interstitialId || '';
+      $('cfgRewardedId').value = cfg.rewardedId || '';
+      $('cfgMinVersion').value = cfg.minVersionCode || 26;
+      $('cfgNotice').value = cfg.notice || '';
+
+      $('cdnUrlBox').textContent = getCdnUrl(state.config.path || 'data.json');
+      $('jsonPreview').textContent = JSON.stringify(state.data, null, 2);
+
+      renderWallpapers();
+      renderVideos();
+      renderHistory();
+      renderDuas();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderWallpapers() {
+      const q = $('searchWallpaper').value.trim().toLowerCase();
+      const typeFilter = $('filterWpType').value;
+      const list = (state.data.wallpapers || []).filter((w) => {
+        const matchQ = !q || w.title.toLowerCase().includes(q) || w.category.toLowerCase().includes(q);
+        const matchT = typeFilter === 'all' || w.type === typeFilter;
+        return matchQ && matchT;
+      });
+
+      const grid = $('wallpaperGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-400">No wallpapers match your filter.</div>`;
+        return;
+      }
+
+      const typeColors = {
+        '3d': 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+        'live': 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        '4k': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+      };
+
+      grid.innerHTML = list.map((w) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(w.title)}</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${typeColors[w.type] || typeColors['4k']}">${escapeHtml(w.type)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span>${escapeHtml(w.category)}</span>
+              ${w.premium ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-semibold">Rewarded Ad</span>' : ''}
+            </div>
+            <p class="text-[11px] font-mono text-slate-500 break-all line-clamp-2">${escapeHtml(w.url)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <button type="button" data-action="copy-wp" data-url="${escapeHtml(w.url)}" class="text-xs font-medium text-emerald-400 hover:text-emerald-300">Copy URL</button>
+            <button type="button" data-action="delete-wp" data-id="${escapeHtml(w.id)}" class="text-xs font-medium text-rose-400 hover:text-rose-300">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderVideos() {
+      const q = $('searchVideo').value.trim().toLowerCase();
+      const catFilter = $('filterVidCategory').value;
+      const list = (state.data.videos || []).filter((v) => {
+        const matchQ = !q || v.title.toLowerCase().includes(q) || v.category.toLowerCase().includes(q);
+        const matchC = catFilter === 'all' || v.category === catFilter;
+        return matchQ && matchC;
+      });
+
+      const grid = $('videoGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-400">No animations or videos found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((v) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(v.title)}</h3>
+              ${v.duration ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300">${escapeHtml(v.duration)}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-rose-300">
+              <span>${escapeHtml(v.category)}</span>
+              ${v.premium ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-semibold">Rewarded Ad</span>' : ''}
+            </div>
+            <p class="text-[11px] font-mono text-slate-500 break-all line-clamp-2">${escapeHtml(v.url)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <button type="button" data-action="copy-vid" data-url="${escapeHtml(v.url)}" class="text-xs font-medium text-emerald-400 hover:text-emerald-300">Copy URL</button>
+            <button type="button" data-action="delete-vid" data-id="${escapeHtml(v.id)}" class="text-xs font-medium text-rose-400 hover:text-rose-300">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const q = $('searchHistory').value.trim().toLowerCase();
+      const list = (state.data.history || []).filter((h) =>
+        !q || h.title.toLowerCase().includes(q) || h.content.toLowerCase().includes(q)
+      );
+
+      const container = $('historyList');
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-10 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-400">No history articles found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((h) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(h.title)}</h3>
+              <span class="text-[11px] text-amber-400 font-medium">${escapeHtml(h.category)} ${h.readTime ? '• ' + escapeHtml(h.readTime) : ''} ${h.source ? '• ' + escapeHtml(h.source) : ''}</span>
+            </div>
+            <button type="button" data-action="delete-hist" data-id="${escapeHtml(h.id)}" class="text-xs font-medium text-rose-400 hover:text-rose-300">Delete</button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(h.content)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderDuas() {
+      const q = $('searchDua').value.trim().toLowerCase();
+      const list = (state.data.duas || []).filter((d) =>
+        !q || d.title.toLowerCase().includes(q) || d.translation.toLowerCase().includes(q)
+      );
+
+      const container = $('duaList');
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-10 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-400">No duas found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((d) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(d.title)}</h3>
+              <span class="text-[11px] text-sky-400 font-medium">${escapeHtml(d.category)} ${d.reference ? '• ' + escapeHtml(d.reference) : ''}</span>
+            </div>
+            <button type="button" data-action="delete-dua" data-id="${escapeHtml(d.id)}" class="text-xs font-medium text-rose-400 hover:text-rose-300">Delete</button>
+          </div>
+          <p dir="rtl" class="text-base text-emerald-300 font-medium leading-relaxed pt-1">${escapeHtml(d.arabic)}</p>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(d.translation)}</p>
+        </div>
+      `).join('');
+    }
+
+    async function loadFromGithub() {
+      const { owner, repo, branch, path, token } = state.config;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+      const res = await fetch(apiUrl, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json'
+        }
+      });
+
+      if (res.status === 404) {
+        state.fileSha = null;
+        state.mode = 'github';
+        showToast('Connected! data.json does not exist yet—pushing will create it.', 'info');
+        renderAll();
+        return;
+      }
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub error ${res.status}`);
+      }
+
+      const json = await res.json();
+      state.fileSha = json.sha;
+      const decoded = base64ToUtf8(json.content);
+      const parsed = JSON.parse(decoded);
+      state.data = {
+        version: parsed.version || 1,
+        updatedAt: parsed.updatedAt || new Date().toISOString(),
+        appConfig: parsed.appConfig || state.data.appConfig,
+        wallpapers: parsed.wallpapers || [],
+        videos: parsed.videos || [],
+        history: parsed.history || [],
+        duas: parsed.duas || []
+      };
+      state.mode = 'github';
+      showToast('Loaded data.json from GitHub!', 'success');
+      renderAll();
+    }
+
+    async function uploadFileToGithub(file, folder) {
+      const { owner, repo, branch, token } = state.config;
+      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const filePath = `${folder}/${safeName}`;
+
+      const base64Content = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
+      const res = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Upload ${folder} asset ${safeName}`,
+          content: base64Content,
+          branch
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `Upload failed (${res.status})`);
+      }
+
+      return getCdnUrl(filePath);
+    }
+
+    async function pushDataToGithub() {
+      if (state.mode !== 'github') {
+        $('connectModal').classList.remove('hidden');
+        showToast('Connect your GitHub repository first to push changes.', 'info');
+        return;
+      }
+
+      const btn = $('btnPushGithub');
+      btn.disabled = true;
+      try {
+        state.data.version = (state.data.version || 0) + 1;
+        state.data.updatedAt = new Date().toISOString();
+
+        const { owner, repo, branch, path, token } = state.config;
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+        const body = {
+          message: `Update ${path} (v${state.data.version})`,
+          content: utf8ToBase64(JSON.stringify(state.data, null, 2)),
+          branch
+        };
+        if (state.fileSha) body.sha = state.fileSha;
+
+        const res = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `Push failed (${res.status})`);
+        }
+
+        const out = await res.json();
+        state.fileSha = out.content?.sha || state.fileSha;
+        showToast(`Pushed v${state.data.version} to GitHub!`, 'success');
+        renderAll();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.className = active
+            ? 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition flex items-center gap-2'
+            : 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition flex items-center gap-2';
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    // Event Delegation for Lists
+    $('wallpaperGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'copy-wp') {
+        copyText(btn.dataset.url, 'Wallpaper URL');
+      } else if (btn.dataset.action === 'delete-wp') {
+        state.data.wallpapers = state.data.wallpapers.filter((w) => w.id !== btn.dataset.id);
+        showToast('Wallpaper removed. Click Push to GitHub to save.', 'info');
+        renderAll();
+      }
+    });
+
+    $('videoGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'copy-vid') {
+        copyText(btn.dataset.url, 'Video URL');
+      } else if (btn.dataset.action === 'delete-vid') {
+        state.data.videos = state.data.videos.filter((v) => v.id !== btn.dataset.id);
+        showToast('Video removed. Click Push to GitHub to save.', 'info');
+        renderAll();
+      }
+    });
+
+    $('historyList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="delete-hist"]');
+      if (!btn) return;
+      state.data.history = state.data.history.filter((h) => h.id !== btn.dataset.id);
+      showToast('History post removed. Click Push to GitHub to save.', 'info');
+      renderAll();
+    });
+
+    $('duaList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="delete-dua"]');
+      if (!btn) return;
+      state.data.duas = state.data.duas.filter((d) => d.id !== btn.dataset.id);
+      showToast('Dua removed. Click Push to GitHub to save.', 'info');
+      renderAll();
+    });
+
+    // Add Wallpaper
+    $('formAddWallpaper').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('wpTitle').value.trim();
+      const type = $('wpType').value;
+      const category = $('wpCategory').value;
+      const premium = $('wpPremium').checked;
+      const file = $('wpFile').files[0];
+      let url = $('wpUrl').value.trim();
+
+      const btn = $('btnAddWallpaper');
+      btn.disabled = true;
+
+      try {
+        if (file) {
+          if (state.mode === 'github') {
+            showToast('Uploading wallpaper to GitHub...', 'info');
+            url = await uploadFileToGithub(file, 'wallpapers');
+          } else {
+            url = getCdnUrl(`wallpapers/${file.name}`);
+            showToast('Demo mode: generated sample CDN URL.', 'info');
+          }
+        }
+        if (!url) {
+          showToast('Please select a file or paste a media URL.', 'error');
+          return;
+        }
+
+        state.data.wallpapers.unshift({
+          id: `wp-${Date.now()}`,
+          title,
+          type,
+          category,
+          url,
+          premium
+        });
+        $('formAddWallpaper').reset();
+        showToast('Wallpaper added!', 'success');
+        renderAll();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Add Video
+    $('formAddVideo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('vidTitle').value.trim();
+      const category = $('vidCategory').value;
+      const duration = $('vidDuration').value.trim();
+      const thumb = $('vidThumb').value.trim();
+      const premium = $('vidPremium').checked;
+      const file = $('vidFile').files[0];
+      let url = $('vidUrl').value.trim();
+
+      const btn = $('btnAddVideo');
+      btn.disabled = true;
+
+      try {
+        if (file) {
+          if (state.mode === 'github') {
+            showToast('Uploading video to GitHub...', 'info');
+            url = await uploadFileToGithub(file, 'videos');
+          } else {
+            url = getCdnUrl(`videos/${file.name}`);
+            showToast('Demo mode: generated sample video CDN URL.', 'info');
+          }
+        }
+        if (!url) {
+          showToast('Please select an MP4 file or paste a Video URL.', 'error');
+          return;
+        }
+
+        state.data.videos.unshift({
+          id: `vid-${Date.now()}`,
+          title,
+          category,
+          duration,
+          url,
+          thumb,
+          premium
+        });
+        $('formAddVideo').reset();
+        showToast('Video added!', 'success');
+        renderAll();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Add History
+    $('formAddHistory').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.data.history.unshift({
+        id: `hist-${Date.now()}`,
+        title: $('histTitle').value.trim(),
+        category: $('histCategory').value,
+        readTime: $('histReadTime').value.trim(),
+        content: $('histContent').value.trim(),
+        source: $('histSource').value.trim()
+      });
+      $('formAddHistory').reset();
+      showToast('History post added!', 'success');
+      renderAll();
+    });
+
+    // Add Dua
+    $('formAddDua').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.data.duas.unshift({
+        id: `dua-${Date.now()}`,
+        title: $('duaTitle').value.trim(),
+        category: $('duaCategory').value,
+        arabic: $('duaArabic').value.trim(),
+        translation: $('duaTranslation').value.trim(),
+        reference: $('duaRef').value.trim()
+      });
+      $('formAddDua').reset();
+      showToast('Dua added!', 'success');
+      renderAll();
+    });
+
+    // Save App Config
+    $('formAppConfig').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.data.appConfig = {
+        adsEnabled: $('cfgAdsEnabled').checked,
+        forceUpdate: $('cfgForceUpdate').checked,
+        minVersionCode: Number($('cfgMinVersion').value) || 26,
+        bannerId: $('cfgBannerId').value.trim(),
+        interstitialId: $('cfgInterstitialId').value.trim(),
+        rewardedId: $('cfgRewardedId').value.trim(),
+        notice: $('cfgNotice').value.trim()
+      };
+      showToast('App & AdMob settings updated! Push to GitHub to publish.', 'success');
+      renderAll();
+    });
+
+    // Search & Filters
+    $('searchWallpaper').addEventListener('input', renderWallpapers);
+    $('filterWpType').addEventListener('change', renderWallpapers);
+    $('searchVideo').addEventListener('input', renderVideos);
+    $('filterVidCategory').addEventListener('change', renderVideos);
+    $('searchHistory').addEventListener('input', renderHistory);
+    $('searchDua').addEventListener('input', renderDuas);
+
+    // Modal & GitHub Config
+    $('btnOpenConnect').addEventListener('click', () => $('connectModal').classList.remove('hidden'));
+    $('btnCloseModal').addEventListener('click', () => $('connectModal').classList.add('hidden'));
+    $('btnUseDemo').addEventListener('click', () => {
+      state.mode = 'demo';
+      $('connectModal').classList.add('hidden');
+      showToast('Switched to Demo Mode.', 'info');
+      renderAll();
+    });
+
+    $('formGithubConfig').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      state.config = {
+        owner: $('ghOwner').value.trim(),
+        repo: $('ghRepo').value.trim(),
+        branch: $('ghBranch').value.trim() || 'main',
+        path: $('ghPath').value.trim() || 'data.json',
+        token: $('ghToken').value.trim()
+      };
+
+      try {
+        if ($('ghRemember').checked) {
+          localStorage.setItem('islamic_admin_gh', JSON.stringify(state.config));
+        } else {
+          localStorage.removeItem('islamic_admin_gh');
+        }
+      } catch (_) {}
+
+      try {
+        await loadFromGithub();
+        $('connectModal').classList.add('hidden');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    $('btnPushGithub').addEventListener('click', pushDataToGithub);
+    $('btnCopyCdn').addEventListener('click', () => copyText($('cdnUrlBox').textContent, 'CDN URL'));
+    $('btnCopyJson').addEventListener('click', () => copyText($('jsonPreview').textContent, 'JSON'));
+    $('btnDownloadJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'data.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Downloaded data.json!', 'success');
+    });
+
+    (function init() {
+      try {
+        const saved = localStorage.getItem('islamic_admin_gh');
+        if (saved) {
+          const cfg = JSON.parse(saved);
+          $('ghOwner').value = cfg.owner || '';
+          $('ghRepo').value = cfg.repo || '';
+          $('ghBranch').value = cfg.branch || 'main';
+          $('ghPath').value = cfg.path || 'data.json';
+          $('ghToken').value = cfg.token || '';
+          $('ghRemember').checked = true;
+          state.config = { ...state.config, ...cfg };
+        }
+      } catch (_) {}
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
