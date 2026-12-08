@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-08T09:48:11.151Z",
+  "appConfig": {
+    "adsEnabled": true,
+    "forceUpdate": false,
+    "minVersionCode": 26,
+    "bannerId": "ca-app-pub-3940256099942544/6300978111",
+    "interstitialId": "ca-app-pub-3940256099942544/1033173712",
+    "rewardedId": "ca-app-pub-3940256099942544/5224354917",
+    "notice": "নতুন 3D মক্কা ওয়ালপেপার, সীরাত অ্যানিমেশন ও ইসলামের ইতিহাস যুক্ত হয়েছে!"
+  },
+  "wallpapers": [
+    {
+      "id": "wp-1",
+      "title": "Masjid al-Haram Night 3D",
+      "type": "3d",
+      "category": "Makkah & Madinah",
+      "url": "https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/wallpapers/makkah_3d.jpg",
+      "premium": true
+    },
+    {
+      "id": "wp-2",
+      "title": "Golden Bismillah Calligraphy",
+      "type": "4k",
+      "category": "Calligraphy",
+      "url": "https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/wallpapers/bismillah_4k.jpg",
+      "premium": false
+    },
+    {
+      "id": "wp-3",
+      "title": "Madinah Rain Live Loop",
+      "type": "live",
+      "category": "Makkah & Madinah",
+      "url": "https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/wallpapers/madinah_live.mp4",
+      "premium": true
+    }
+  ],
+  "videos": [
+    {
+      "id": "vid-1",
+      "title": "সীরাতে রাসূল (সা.) — মক্কী জীবন (3D অ্যানিমেশন)",
+      "category": "Islamic Animation",
+      "duration": "06:45",
+      "url": "https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/videos/seerah_ep1.mp4",
+      "thumb": "",
+      "premium": false
+    },
+    {
+      "id": "vid-2",
+      "title": "হযরত ইউসুফ (আ.)-এর শিক্ষণীয় কাহিনী",
+      "category": "Kids Moral Story",
+      "duration": "08:20",
+      "url": "https://cdn.jsdelivr.net/gh/example/islamic-app-data@main/videos/yusuf_story.mp4",
+      "thumb": "",
+      "premium": true
+    }
+  ],
+  "history": [
+    {
+      "id": "hist-1",
+      "title": "বদরের প্রান্তর: সত্য ও মিথ্যার প্রথম চূড়ান্ত বিজয়",
+      "category": "ইসলামের যুদ্ধ ও বিজয়",
+      "readTime": "5 min",
+      "content": "হিজরি দ্বিতীয় সালের ১৭ই রমজান মদিনা থেকে প্রায় ৮০ মাইল দূরে বদর প্রান্তরে মাত্র ৩১৩ জন সাহাবি নিয়ে রাসূলুল্লাহ (সা.) এক হাজার সশস্ত্র কুরাইশ বাহিনীর মুখোমুখি হন এবং আল্লাহর সাহায্যে ঐতিহাসিক বিজয় লাভ করেন।",
+      "source": "আর-রাহীকুল মাখতুম"
+    },
+    {
+      "id": "hist-2",
+      "title": "বায়তুল হিকমাহ: ইসলামী স্বর্ণযুগের জ্ঞানকেন্দ্র",
+      "category": "ইসলামী স্বর্ণযুগ",
+      "readTime": "4 min",
+      "content": "আব্বাসীয় খিলাফত আমলে বাগদাদে প্রতিষ্ঠিত বায়তুল হিকমাহ ছিল বিশ্বের অন্যতম বৃহৎ গবেষণাগার ও গ্রন্থাগার, যেখানে আল-খোয়ারিজমি ও ইবনে সিনার মতো বিজ্ঞানীরা অসাধারণ অবদান রেখেছিলেন।",
+      "source": "History of the Arabs"
+    }
+  ],
+  "duas": [
+    {
+      "id": "dua-1",
+      "title": "সকালের দোয়া (Morning Protection)",
+      "category": "Morning & Evening",
+      "arabic": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ",
+      "translation": "আমরা সকালে উপনীত হয়েছি এবং সমস্ত রাজত্ব একমাত্র আল্লাহরই জন্য, সমস্ত প্রশংসা আল্লাহর।",
+      "reference": "Sahih Muslim 2723"
+    },
+    {
+      "id": "dua-2",
+      "title": "জ্ঞান বৃদ্ধির দোয়া (For Knowledge)",
+      "category": "Daily",
+      "arabic": "رَبِّ زِدْنِي عِلْمًا",
+      "translation": "হে আমার প্রতিপালক! আমার জ্ঞান বৃদ্ধি করে দিন।",
+      "reference": "Surah Taha 20:114"
+    }
+  ]
+}
